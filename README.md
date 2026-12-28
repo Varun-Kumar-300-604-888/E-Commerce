@@ -11,6 +11,7 @@ A microservices e-commerce platform built to **learn modern backend, frontend an
 | [Trust principles](docs/TRUST_PRINCIPLES.md) | Data minimisation, no dark patterns, no hidden fees, no fake reviews, honest cookies, plus the data inventory and pre-launch audit |
 | [Legal pages](docs/legal/README.md) | Privacy Policy, Terms & Conditions, Refund Policy, Cookie Policy (draft templates, need lawyer review) |
 | [Cookie consent spec](docs/architecture/COOKIE_CONSENT_SPEC.md) | Banner behaviour, data model, acceptance tests |
+| [Deployment & DevOps guide](docs/DEPLOYMENT.md) | Full pipeline, server setup, Terraform, CI/CD, rollback, Kubernetes later (read after the app is built) |
 | [ADRs](docs/adr) | Recorded architecture decisions |
 | [Backlog](docs/BACKLOG.md) | Post-MVP ideas |
 

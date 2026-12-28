@@ -28,7 +28,7 @@ Legend: **MUST** = needed to launch. **STRETCH** = do if on schedule. **CUT FIRS
 | 5 | Login, JWT (RS256) generation, JWKS endpoint, roles, `/me` | Login returns access token |
 | 6 | Refresh-token rotation + reuse detection + logout; lockout after N failures | Auth flow complete, tests for token rules |
 | 7 | Spring Cloud Gateway: routes, JWT validation (resource server), CORS, correlation-ID filter, request logging | Calls via gateway to user-service work |
-| 8 | Gateway rate limiting (Redis) on auth routes; service-level `@PreAuthorize`; Testcontainers integration test for auth | Brute-force blocked |
+| 8 | Gateway rate limiting (Redis) on auth routes; service-level `@PreAuthorize`; Testcontainers integration test for auth. **Basic GitHub Actions workflow (`mvn verify`) + SonarCloud scan** (~1 h) | Brute-force blocked; CI green |
 | 9 | Dockerfiles (multi-stage) for both; add to Compose; actuator health checks | Everything runs via Compose. **Rest / buffer** |
 
 **Gate:** register -> login -> call protected endpoint through the gateway, all in Docker.
@@ -42,7 +42,7 @@ Legend: **MUST** = needed to launch. **STRETCH** = do if on schedule. **CUT FIRS
 | 12 | Redis caching on product reads, TTL, invalidation on update; seed script with ~200 products | Cache hit/miss visible in logs |
 | 13 | Next.js + TypeScript + Tailwind setup; layout, product list/detail pages (server components), API client layer. **Footer with links to `/privacy`, `/terms`, `/refunds`, `/cookies`** (stub pages first). Seed data has **no fake ratings or fake stock urgency** | Storefront shows real products |
 | 14 | Auth pages (register/login), cookie handling via route handlers, protected routes, session context. **Cookie consent banner + "Cookie settings" footer link per [COOKIE_CONSENT_SPEC](architecture/COOKIE_CONSENT_SPEC.md)** (~2 h) | User can log in; consent banner works |
-| 15 | **First deployment:** rent VPS, domain/DNS, Nginx reverse proxy, TLS with Let's Encrypt, deploy via Compose manually | Site reachable on your domain over HTTPS |
+| 15 | **First deployment (manual, slowly):** rent VPS (optionally create it with a small Terraform script), domain/DNS, Nginx reverse proxy, TLS with Let's Encrypt, deploy via Compose manually. Follow [DEPLOYMENT](DEPLOYMENT.md) §2.2-2.7 | Site reachable on your domain over HTTPS |
 | 16 | Rest / buffer / catch-up | |
 
 **Gate:** public HTTPS site showing catalog, with login.
@@ -94,8 +94,8 @@ Legend: **MUST** = needed to launch. **STRETCH** = do if on schedule. **CUT FIRS
 | Day | Block | Output |
 |---|---|---|
 | 38 | Prometheus + Grafana (JVM, HTTP, Kafka lag dashboards); log correlation ID checks. **Privacy features:** `GET /users/me/export`, `DELETE /users/me` (anonymise), log masking test, log/backup retention jobs (~1 day total with Day 39 buffer) | Dashboards; export/delete work |
-| 39 | GitHub Actions: path-filtered build/test/docker; frontend lint/build; secrets in GitHub | Green pipeline |
-| 40 | Automated deploy to VPS from Actions; DB backup cron; `.env` hygiene; Nginx security headers, gzip, caching static | Push to `main` deploys |
+| 39 | GitHub Actions: extend the Day 8 workflow to path-filtered build/test/docker image push (GHCR, SHA tags, Trivy scan); frontend lint/build; secrets in GitHub | Green pipeline |
+| 40 | Automated deploy to VPS from Actions (pull by SHA, health check, rollback) per [DEPLOYMENT](DEPLOYMENT.md) §2.5-2.8; DB backup cron; `.env` hygiene; Nginx security headers, gzip, caching static | Push to `main` deploys |
 | 41 | k6 load test of browse + checkout flows; fix top bottleneck; set JVM memory limits | Documented results in `docs/` |
 | 41b | **Legal pages:** fill all `[PLACEHOLDER]`s in [docs/legal](legal/README.md), render `/privacy`, `/terms`, `/refunds`, `/cookies`, decide return window/refund timeline, get a lawyer review, write the manual-refund runbook | Legal pages published |
 | 42 | **Launch day:** full smoke test, security checklist ([§ below](#security-launch-checklist)), **Trust Audit** ([TRUST_PRINCIPLES](TRUST_PRINCIPLES.md#pre-launch-trust-audit-add-to-the-launch-checklist)), error pages, README polish | **LIVE** |
@@ -133,7 +133,7 @@ Note: the added trust work costs about 1.5 days. It is absorbed by the Day 16/23
 
 ## Post-launch (Weeks 7+): depth
 
-Order by learning value: Loki + OpenTelemetry + Jaeger -> Promotion + Review services -> durable cart in PG -> payment refunds & reconciliation -> Kubernetes (kind/k3s) + Eureka spike -> OpenSearch -> contract testing -> JMeter -> Terraform -> Vault.
+Order by learning value: Jenkins -> self-hosted SonarQube -> Kubernetes + Eureka spike -> deeper Terraform (see [DEPLOYMENT §5](DEPLOYMENT.md#5-devops-tools-where-each-one-is-learned)) -> Loki + OpenTelemetry + Jaeger -> Promotion + Review services -> durable cart in PG -> payment refunds & reconciliation -> OpenSearch -> contract testing -> JMeter -> Vault.
 
 ## Weekly review (15 min, every Sunday)
 
