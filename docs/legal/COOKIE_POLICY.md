@@ -21,7 +21,7 @@ Small text files stored by your browser. "Browser storage" (localStorage/session
 |---|---|---|---|
 | `refresh_token` (name may differ) | Keeps you signed in securely (HttpOnly, Secure, SameSite) | First-party | [7-30 days] |
 | `cart_id` | Remembers your cart when not signed in | First-party | [7-30 days] |
-| `consent_v1` | Remembers your cookie choices | First-party | [6-12 months] |
+| `consent_v1` | Remembers your cookie choices | First-party | 12 months |
 | `csrf_token` (if used) | Protects forms against forged requests | First-party | Session |
 
 ### Analytics (optional, **off by default**)
@@ -37,7 +37,7 @@ None. We do not run ads or share data with ad networks.
 - On your first visit a banner lets you **Accept** or **Reject** optional cookies with equal prominence, or choose categories in **Preferences**. Rejecting never limits your access to the store.
 - Change your choice any time: **Footer -> Cookie settings**.
 - You can also block or delete cookies in your browser settings. Blocking essential cookies may stop login and cart from working.
-- We ask again after [6-12] months or when we add new categories.
+- We ask again after 12 months or when we add new categories.
 
 ## 4. Third parties
 

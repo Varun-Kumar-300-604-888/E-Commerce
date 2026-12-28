@@ -33,21 +33,21 @@ Not returnable (if applicable): [perishable goods, personalised/custom items, op
 
 ### How to return
 
-1. Contact us at [SUPPORT EMAIL] or use *My orders -> Request return* within the window, with your order number and (for damage) photos.
+1. Contact us at [SUPPORT EMAIL] with your order number and (for damage) photos, within the window.
 2. We respond within **[2] business days** with approval and return instructions. We arrange pickup where available.
 3. Keep the item unused (except to inspect it) with tags and packaging where possible.
 4. After we receive and inspect it, we approve the refund within **[2] business days**.
 
 ## 3. Refund timeline and method
 
-- Refunds are issued to the **original payment method** only (card, UPI, net banking, wallet).
+- Refunds are issued to the **original payment method** only (card, UPI, net banking, wallet). Our team processes each refund and records it; we do not promise an instant or automatic refund.
 - We initiate the refund within [2] business days of approval. Your bank/provider typically credits it in **[5-7] business days**; some banks take longer.
 - You will get an email when the refund is initiated, with the amount and reference ID.
-- If payment was debited but the order failed, the amount is **automatically reversed or refunded** within [5-7] business days. If not, contact us.
+- If payment was debited but the order failed, we refund the amount within [5-7] business days of detecting it, and you can contact us earlier at [SUPPORT EMAIL].
 
 ## 4. Order cancelled by us
 
-If we cancel (stock error, pricing error, undeliverable address, failed payment confirmation), you receive a **full refund** automatically and an email explaining why.
+If we cancel (stock error, pricing error, undeliverable address, failed payment confirmation), you receive a **full refund** of everything you paid and an email explaining why. We initiate it within [2] business days of the cancellation.
 
 ## 5. Partial refunds
 

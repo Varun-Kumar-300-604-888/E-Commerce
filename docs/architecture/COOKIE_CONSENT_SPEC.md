@@ -1,6 +1,6 @@
 # Cookie Consent Banner - Specification
 
-**You write the code** (Next.js + TypeScript + Tailwind). This is the spec, the acceptance tests, and a learning outline. Ask me for a review once you have a first version.
+**Status:** specification for the frontend implementation (Next.js + TypeScript + Tailwind): behaviour, data model and acceptance tests.
 
 Related: [Cookie Policy](../legal/COOKIE_POLICY.md), [Trust Principles](../TRUST_PRINCIPLES.md#5-honest-cookies-and-consent).
 
@@ -27,7 +27,7 @@ The MVP sets **only strictly necessary** cookies, which legally need no consent.
 7. **Neutral wording:** no confirm-shaming, no urgency, no "improve your experience" euphemisms. Say what each category does.
 8. **Accessible:** keyboard navigable, focus trap in the dialog, Escape = close without changing, correct ARIA roles/labels, sufficient contrast, works on mobile without covering the whole page (a bottom bar that doesn't block the content).
 9. **Versioned:** consent stored with a policy version; if the version changes, ask again.
-10. **Withdraw/expiry:** expire after [6-12] months.
+10. **Expiry:** consent expires after 12 months and the banner is shown again.
 
 ## 4. Copy (starter text; refine)
 
@@ -43,7 +43,7 @@ Stored in first-party cookie `consent_v1` (not localStorage, so server component
 { "v": 1, "analytics": false, "marketing": false, "ts": "2026-12-19T06:00:00Z" }
 ```
 
-Attributes: `Path=/; Max-Age=<~6-12 months>; SameSite=Lax; Secure`. No personal data inside. Optional, not required for MVP: log consent events (anonymous id, choices, version, timestamp) in a small table so you can demonstrate what was chosen. If you log it, add it to the [data inventory](../TRUST_PRINCIPLES.md#data-inventory-source-of-truth-for-the-privacy-policy) and the Privacy Policy.
+Attributes: `Path=/`, `Max-Age=31536000` (12 months), `SameSite=Lax`, `Secure`. No personal data inside. Optional, not required for MVP: log consent events (anonymous id, choices, version, timestamp) in a small table to demonstrate what was chosen. If added, put it in the [data inventory](../TRUST_PRINCIPLES.md#data-inventory-source-of-truth-for-the-privacy-policy) and the Privacy Policy.
 
 ## 6. Suggested implementation outline
 
@@ -53,7 +53,7 @@ Attributes: `Path=/; Max-Age=<~6-12 months>; SameSite=Lax; Secure`. No personal 
 - `<ConsentGate category="analytics">` wrapper that mounts optional scripts only after consent; unit-test that it renders nothing without it.
 - Footer `<button>` "Cookie settings" calls `open()`.
 - Keep the cookie name/version/categories in a single typed constants file.
-- Concepts to learn first: HTTP cookies (`HttpOnly`, `Secure`, `SameSite`, `Max-Age`), Next.js `cookies()` on the server vs `document.cookie` on the client, React context, focus management / ARIA dialog.
+- Technical notes: `HttpOnly`, `Secure`, `SameSite` and `Max-Age` attributes; read the cookie on the server with Next.js `cookies()` and on the client with `document.cookie`; a React context for state; an ARIA-compliant dialog with focus management.
 
 ## 7. Acceptance tests (write these)
 

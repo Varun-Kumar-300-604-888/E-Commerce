@@ -1,142 +1,142 @@
-# 6-Week Roadmap (go live by Day 42, buffer to Day 45)
+# Delivery Roadmap
 
-**Assumptions:** ~3-4 focused hours on weekdays, ~6 hours on one weekend day, one rest day per week (~25-30 h/week). If you have more time, you gain buffer; if less, cut more of the "stretch" items.
+Goal: a live e-commerce site 43 days after the start, with 2 buffer days (Days 44-45).
 
-**Working agreement (you code, I guide):**
-1. Each block starts with *Learn* (read/watch, small experiment), then *Build* (you write it), then *Prove* (a test or a curl script), then *Record* (5 lines in `docs/journal/`).
-2. I will not write your application code. Ask me for: explanations, a hint, a code review, a bug diagnosis, or a spec for the next block. Paste your code or errors and I'll review.
-3. Definition of done for any block: runs in Docker Compose, has at least one automated test for the core rule, committed with a clear message, documented endpoints in `docs/api/`.
-4. Concepts per block are explained in [LEARNING_GUIDE](LEARNING_GUIDE.md).
+**Capacity assumption:** about 25 hours per week of focused work. At fewer hours the scope stays the same and the calendar stretches (for example roughly 10 weeks at 15 hours per week). Adjust the dates, not the gates.
 
-Legend: **MUST** = needed to launch. **STRETCH** = do if on schedule. **CUT FIRST** = drop first if behind.
+**Definition of done for any block:** it runs in Docker Compose, the core rule has an automated test, endpoints are documented in `docs/api/`, and it is committed with a clear message.
+
+**Priority labels:** **MUST** = needed to launch. **STRETCH** = only if on schedule. The [cut list](#cut-list) says what to drop first when behind.
+
+Related: [Architecture](architecture/ARCHITECTURE.md), [Deployment](DEPLOYMENT.md), [Trust principles](TRUST_PRINCIPLES.md), [Backlog](BACKLOG.md).
 
 ---
 
-## Week 0 (Days 1-2): Setup
+## Week 0 (Days 1-2): Repository and infrastructure foundation
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 1 | Create dedicated git repo `ecommerce-platform`; move this folder; install JDK 17, Maven, Node LTS, Docker Desktop, IntelliJ/VS Code; create the monorepo skeleton and parent POM | Skeleton committed |
-| 2 | Docker Compose with Postgres (init script creating one DB + user per service), Redis, Kafka (KRaft), Mailpit. Learn: images, containers, networks, volumes, health checks | `docker compose up` starts infra; you can connect with a DB client, `redis-cli`, Kafka CLI |
+| 1 | Clone the `E-Commerce` repository; set git `user.name`/`user.email`; add root `.gitignore`, `.editorconfig`, PR template; create the monorepo directories; create `backend/pom.xml` (parent POM with a **pinned, compatible Spring Boot + Spring Cloud pair**, Java 17, `dependencyManagement`; declare only modules that already exist, since Maven fails on a missing module); run `mvn validate` | Skeleton committed and pushed; Maven reactor builds |
+| 2 | `infrastructure/docker/docker-compose.yml` with PostgreSQL (init script: one database + user per service), Redis, Kafka (KRaft), Mailpit; profiles `core` and `obs`; `.env.example`; health checks | `docker compose --profile core up -d` starts the infrastructure |
 
-## Week 1 (Days 3-9): Foundations - User/Auth + Gateway
+## Week 1 (Days 3-9): User/Auth, Gateway and storefront foundation
 
-| Day | Block | Output |
+Backend work and frontend work run in parallel; the frontend uses static JSON until the Catalog API exists (Day 13).
+
+| Day | Backend / infra | Frontend |
 |---|---|---|
-| 3 | Spring Boot basics through one tiny service: controller -> service -> repository, DTOs, validation, global exception handler. Learn JPA/Hibernate basics | Skeleton `user-service` with health endpoint |
-| 4 | Flyway + users/roles schema; register endpoint; BCrypt | Register works, schema versioned |
-| 5 | Login, JWT (RS256) generation, JWKS endpoint, roles, `/me` | Login returns access token |
-| 6 | Refresh-token rotation + reuse detection + logout; lockout after N failures | Auth flow complete, tests for token rules |
-| 7 | Spring Cloud Gateway: routes, JWT validation (resource server), CORS, correlation-ID filter, request logging | Calls via gateway to user-service work |
-| 8 | Gateway rate limiting (Redis) on auth routes; service-level `@PreAuthorize`; Testcontainers integration test for auth. **Basic GitHub Actions workflow (`mvn verify`) + SonarCloud scan** (~1 h) | Brute-force blocked; CI green |
-| 9 | Dockerfiles (multi-stage) for both; add to Compose; actuator health checks | Everything runs via Compose. **Rest / buffer** |
+| 3 | `user-service` skeleton: controller, service, repository, DTO validation, global exception handler, health endpoint | Next.js + TypeScript + Tailwind initialised in `frontend/`; root layout |
+| 4 | Flyway + users/roles schema; register endpoint; BCrypt | Header, footer (links to `/privacy`, `/terms`, `/refunds`, `/cookies`), stub legal pages |
+| 5 | Login; JWT (RS256) generation; JWKS endpoint; roles; `GET/PUT /users/me` (profile read and correction) | Home page; `ProductCard` and `ProductGrid` with static data (no fake ratings or fake urgency) |
+| 6 | Refresh-token rotation with reuse detection; logout; lockout after N failures | Responsive layout; static product catalogue page |
+| 7 | Spring Cloud Gateway: routes, JWT validation (resource server), CORS, correlation-ID filter, request logging | Static product detail page |
+| 8 | Gateway rate limiting (Redis) on auth routes; service-level `@PreAuthorize`; Testcontainers integration test for auth; **GitHub Actions workflow (`mvn verify`) + SonarCloud scan** | Frontend lint/type-check/build workflow |
+| 9 | Dockerfiles (multi-stage, build context `backend/`) for `user-service` and gateway; add to Compose; actuator health checks | Review and buffer |
 
-**Gate:** register -> login -> call protected endpoint through the gateway, all in Docker.
+**Gate:** register, log in and call a protected endpoint through the gateway, all in Docker; the storefront renders static products; CI is green.
 
-## Week 2 (Days 10-16): Catalog + Frontend start + first deploy
+## Week 2 (Days 10-16): Catalog, frontend integration and first deployment
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 10 | Catalog service: categories, products CRUD (admin only), Flyway, pagination | Admin can manage products |
-| 11 | Filtering + sorting + PostgreSQL full-text search (`tsvector`, GIN) + `EXPLAIN ANALYZE` on search | Search is indexed and fast |
-| 12 | Redis caching on product reads, TTL, invalidation on update; seed script with ~200 products | Cache hit/miss visible in logs |
-| 13 | Next.js + TypeScript + Tailwind setup; layout, product list/detail pages (server components), API client layer. **Footer with links to `/privacy`, `/terms`, `/refunds`, `/cookies`** (stub pages first). Seed data has **no fake ratings or fake stock urgency** | Storefront shows real products |
-| 14 | Auth pages (register/login), cookie handling via route handlers, protected routes, session context. **Cookie consent banner + "Cookie settings" footer link per [COOKIE_CONSENT_SPEC](architecture/COOKIE_CONSENT_SPEC.md)** (~2 h) | User can log in; consent banner works |
-| 15 | **First deployment (manual, slowly):** rent VPS (optionally create it with a small Terraform script), domain/DNS, Nginx reverse proxy, TLS with Let's Encrypt, deploy via Compose manually. Follow [DEPLOYMENT](DEPLOYMENT.md) §2.2-2.7 | Site reachable on your domain over HTTPS |
-| 16 | Rest / buffer / catch-up | |
+| 10 | Catalog service: categories and products CRUD (admin only), Flyway, pagination | Admin can manage products via API |
+| 11 | Filtering, sorting, PostgreSQL full-text search (`tsvector` + GIN), query-plan check | Search is indexed and fast |
+| 12 | Redis caching of product reads with TTL and invalidation on update; seed script with ~200 products (**no fake ratings or stock urgency**) | Cache hits visible in logs |
+| 13 | Catalog-service Dockerfile; gateway route for catalog; frontend Dockerfile (context `frontend/`); add catalog + frontend to Compose; replace static data with Catalog API calls | Storefront shows real products via the gateway |
+| 14 | Auth pages (register/login/profile), Next.js route handlers for the refresh-token cookie, protected routes, session context; **cookie consent banner + "Cookie settings" footer link** per the [cookie consent spec](architecture/COOKIE_CONSENT_SPEC.md) | Users can sign in; consent banner works |
+| 15 | **First deployment:** provision the VPS manually, domain/DNS, production Compose file and server-only `.env`, Nginx + TLS (Let's Encrypt), deploy, end-to-end smoke test (browse, register, log in). See [DEPLOYMENT](DEPLOYMENT.md) §2 | Site reachable on the domain over HTTPS |
+| 16 | Buffer | |
 
-**Gate:** public HTTPS site showing catalog, with login.
+**Gate:** public HTTPS site showing the catalogue, with sign-in.
 
-## Week 3 (Days 17-23): Cart + Inventory
+## Week 3 (Days 17-23): Cart and Inventory
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 17 | Cart service with Redis hash per user; add/update/remove; totals; TTL | Cart API tested |
-| 18 | Guest cart (anonymous id) + merge on login; concurrent updates (`HINCRBY`/Lua or optimistic transaction) | No lost updates |
-| 19 | Cart UI + header badge; Catalog price lookups for totals | Working cart page |
-| 20 | Inventory service: `stock_items`, admin set stock, availability read endpoint | Stock visible on product page |
-| 21 | Reserve/release/commit with optimistic locking (`@Version`) | Reservation works single-threaded |
-| 22 | **Concurrency lab:** 50 parallel reserve requests against stock of 10 (JUnit + executor, then k6). Compare optimistic vs pessimistic (`SELECT ... FOR UPDATE`) | Never oversell; you can explain why |
-| 23 | Rest / buffer | |
+| 17 | Cart service: Redis hash per user; add/update/remove; indicative totals; TTL | Cart API tested |
+| 18 | Guest cart (anonymous id) and merge on login; atomic updates (`HINCRBY`/Lua) | No lost updates (**cut first if behind**) |
+| 19 | Cart UI and header badge; price lookups from Catalog | Working cart page |
+| 20 | Inventory service: `stock_items`, admin stock endpoint, availability read endpoint | Stock shown on product page (real data only) |
+| 21 | Reserve/release/commit with optimistic locking (`@Version`) and retry | Reservation works |
+| 22 | **Concurrency test:** 50 parallel reservations against stock of 10 (JUnit executor, then k6) proving stock never goes negative. **STRETCH:** comparison against pessimistic locking (`SELECT ... FOR UPDATE`) | No overselling proven by test |
+| 23 | Buffer | |
 
-**Gate:** concurrency test proves no overselling.
+**Gate:** the concurrency test passes.
 
-## Week 4 (Days 24-30): Kafka + Order + Saga
+## Week 4 (Days 24-30): Kafka, Order service and saga
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 24 | **Kafka spike** on toy code: topics, partitions, keys, consumer groups, offsets, manual vs auto commit. Add Spring Kafka | You can explain lag and ordering |
-| 25 | Order service: `POST /orders` with Idempotency-Key, validate cart, fetch prices from Catalog via Feign, price snapshot, status machine, history | `PENDING` order created |
+| 24 | Spring Kafka setup; `event-contracts` module with the envelope and first events; topic creation; minimal producer/consumer verified end to end | Messages flow between two services |
+| 25 | Order service: `POST /orders` with `Idempotency-Key`, cart validation, prices fetched from Catalog (Feign), price snapshot, state machine, status history, server-computed total | `PENDING` order created |
 | 26 | Transactional outbox in Order + polling publisher; `ReserveStock` command | Command appears in Kafka |
-| 27 | Inventory consumer (idempotent via `processed_messages`) + outbox replies `StockReserved/Failed`; Order handles them | Order moves to `INVENTORY_RESERVED` or `CANCELLED` |
-| 28 | Resilience4j around Feign calls (timeout, circuit breaker, retry); expiry job for stale reservations | Kill Catalog and watch graceful failure |
-| 29 | Checkout UI + order list/detail pages with polling. **Dark-pattern and fee review** of the flow against [TRUST_PRINCIPLES](TRUST_PRINCIPLES.md#2-no-dark-patterns): server-computed total with full breakdown shown before payment, nothing pre-ticked, price-change re-confirmation | Place an order from the UI (stops at payment) |
-| 30 | Rest / buffer | |
+| 27 | Inventory consumer (idempotent via `processed_messages`); outbox replies `StockReserved`/`StockReservationFailed`; Order handles them | Order reaches `INVENTORY_RESERVED` or `CANCELLED` |
+| 28 | Resilience4j on Feign calls (timeout, retry, circuit breaker); reservation expiry job | Graceful failure when Catalog is down |
+| 29 | Checkout UI, order list and detail pages with polling; **customer "Cancel order"** (while `CONFIRMED` or earlier); dark-pattern and fee review against [Trust principles](TRUST_PRINCIPLES.md#2-no-dark-patterns): server-computed total with full breakdown before payment, nothing pre-ticked, price-change re-confirmation | Orders can be placed from the UI (stops at payment) |
+| 30 | Buffer | |
 
-**Gate:** order reserves stock or cancels correctly, including duplicate-message and failure tests.
+**Gate:** an order reserves stock or cancels correctly, including duplicate-message and failure tests.
 
-## Week 5 (Days 31-37): Payment + Notification
+## Week 5 (Days 31-37): Payment, Notification and Admin
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 31 | Payment service: payment entity, state machine, `PaymentProvider` interface, `SimulatorProvider`, idempotency key | Simulated payment succeeds/fails |
-| 32 | `InitiatePayment` consumer, `PaymentCompleted/Failed` via outbox; Order completes saga (CONFIRMED + CommitStock / compensation + ReleaseStock) | Full happy and sad saga paths |
-| 33 | Payment timeout/expiry job; saga integration tests with Testcontainers (Postgres + Kafka) | Both paths tested end-to-end |
-| 34 | Real provider adapter (Razorpay or Stripe **test mode**): create provider order, frontend checkout, webhook with signature verification + dedupe | Pay with test card on your site |
-| 35 | Notification service: consume events, send emails via Mailpit, retry with backoff, DLT | Order-confirmation email arrives |
-| 36 | Admin area in Next.js (`/admin`): products, stock, orders, status updates (ship/deliver), **record a manual refund against an order** (refund is issued in the provider dashboard in the MVP) | Admin can run the shop |
-| 37 | Rest / buffer | |
+| 31 | Payment service: payment entity, state machine, `PaymentProvider` interface, `SimulatorProvider`, idempotency key | Simulated payments succeed/fail |
+| 32 | `InitiatePayment` consumer; `PaymentCompleted`/`PaymentFailed` via outbox; Order completes the saga (`CONFIRMED` + `CommitStock`, or compensation + `ReleaseStock`) | Happy and failure saga paths |
+| 33 | Payment timeout job; saga integration tests with Testcontainers (Postgres + Kafka) | Both paths tested end to end |
+| 34 | Real provider adapter (Razorpay or Stripe, **test mode**): provider order, frontend checkout, webhook with signature verification and dedupe | Test-card payment works (**cut to simulator only if behind**, labelled "demo payment") |
+| 35 | Notification service: consume events; email via Mailpit; retry with backoff and DLT; **password-reset flow** (`PasswordResetRequested`, `password_reset_tokens`, reset page) | Order-confirmation and reset emails arrive |
+| 36 | Admin area (`/admin`): products, stock, orders, ship/deliver; **manual refund recording** (`POST /payments/{id}/refunds`, `refund_due` list, `PaymentRefunded`) per [ARCHITECTURE §7](architecture/ARCHITECTURE.md#manual-refund-recording-mvp); returns are handled by email to support | Admin can operate the shop |
+| 37 | Buffer | |
 
-**Gate:** a stranger could register, buy a product with a test card, and receive an email.
+**Gate:** a new user can register, buy a product with a test card and receive an email; an admin can record a refund.
 
-## Week 6 (Days 38-45): Harden + Launch
+## Week 6 (Days 38-45): Hardening and launch
 
-| Day | Block | Output |
+| Day | Work | Output |
 |---|---|---|
-| 38 | Prometheus + Grafana (JVM, HTTP, Kafka lag dashboards); log correlation ID checks. **Privacy features:** `GET /users/me/export`, `DELETE /users/me` (anonymise), log masking test, log/backup retention jobs (~1 day total with Day 39 buffer) | Dashboards; export/delete work |
-| 39 | GitHub Actions: extend the Day 8 workflow to path-filtered build/test/docker image push (GHCR, SHA tags, Trivy scan); frontend lint/build; secrets in GitHub | Green pipeline |
-| 40 | Automated deploy to VPS from Actions (pull by SHA, health check, rollback) per [DEPLOYMENT](DEPLOYMENT.md) §2.5-2.8; DB backup cron; `.env` hygiene; Nginx security headers, gzip, caching static | Push to `main` deploys |
-| 41 | k6 load test of browse + checkout flows; fix top bottleneck; set JVM memory limits | Documented results in `docs/` |
-| 41b | **Legal pages:** fill all `[PLACEHOLDER]`s in [docs/legal](legal/README.md), render `/privacy`, `/terms`, `/refunds`, `/cookies`, decide return window/refund timeline, get a lawyer review, write the manual-refund runbook | Legal pages published |
-| 42 | **Launch day:** full smoke test, security checklist ([§ below](#security-launch-checklist)), **Trust Audit** ([TRUST_PRINCIPLES](TRUST_PRINCIPLES.md#pre-launch-trust-audit-add-to-the-launch-checklist)), error pages, README polish | **LIVE** |
-| 43-45 | Buffer: bugs, UI polish, docs, demo recording | |
+| 38 | Prometheus + Grafana (JVM, HTTP, Kafka lag dashboards); correlation-ID checks across services | Dashboards live |
+| 39 | **Privacy features:** `GET /users/me/export`, `DELETE /users/me` with `UserDeleted` handling in each service, log-masking test, log and backup retention jobs | Export and delete work end to end |
+| 40 | Complete CI/CD: path-filtered reusable backend workflow, GHCR push (SHA tags), Trivy scan, deploy workflow (pull by SHA, health check, rollback); database backup cron; Nginx security headers and gzip | Push to `main` deploys |
+| 41 | **Performance and security verification:** k6 load test of browse and checkout, JVM memory limits, [security checklist](#security-launch-checklist), backup restore test | Results documented in `docs/` |
+| 42 | **Legal documents and Trust Audit:** fill every placeholder in [docs/legal](legal/README.md), render `/privacy`, `/terms`, `/refunds`, `/cookies`, lawyer review, [Trust Audit](TRUST_PRINCIPLES.md#pre-launch-trust-audit-add-to-the-launch-checklist), manual-refund runbook | Legal pages published |
+| 43 | **Launch:** final smoke test, error pages, "Demo store" banner if payments are in test mode | **LIVE** |
+| 44-45 | Buffer: bugs, UI polish, documentation | |
 
 ### Security launch checklist
 
-- [ ] No secrets in git (scan history); `.env` ignored; prod secrets differ from dev
+- [ ] No secrets in git (scan history); `.env` ignored; production secrets differ from development
 - [ ] HTTPS only; HSTS; cookies `HttpOnly; Secure; SameSite`
-- [ ] Only ports 80/443/SSH open; DB/Redis/Kafka not reachable from internet
+- [ ] Only ports 80/443/SSH open; DB/Redis/Kafka not reachable from the internet
 - [ ] SSH keys only; non-root containers
-- [ ] Rate limit + lockout verified
-- [ ] Admin routes return 403 for CUSTOMER
+- [ ] Rate limit and lockout verified
+- [ ] Admin routes return 403 for `CUSTOMER`
 - [ ] Payment webhook rejects bad signatures
 - [ ] Price is never taken from the client
 - [ ] Backups tested by restoring once
-- [ ] Trust Audit passed: data minimisation, cookie banner, no dark patterns, no hidden fees, no fake reviews ([TRUST_PRINCIPLES](TRUST_PRINCIPLES.md#pre-launch-trust-audit-add-to-the-launch-checklist))
+- [ ] Trust Audit passed: data minimisation, cookie banner, no dark patterns, no hidden fees, no fake reviews
 - [ ] Legal pages live, placeholders filled, lawyer-reviewed; "Demo store" banner shown if payments are in test mode
 
 ---
 
-## Cut list (drop in this order when behind)
+## Cut list
+
+Drop in this order when more than 2 days behind at the end of a week:
 
 1. Guest cart merge
-2. Admin UI polish -> admin via simple tables/forms
-3. Razorpay/Stripe adapter -> simulator only (clearly labelled "demo payment")
-4. Grafana dashboards beyond JVM + HTTP
-5. Notification DLT/retry sophistication (keep one email: order confirmed)
+2. Admin UI polish (use plain tables and forms)
+3. Real provider adapter (simulator only, clearly labelled "demo payment")
+4. Grafana dashboards beyond JVM and HTTP
+5. Notification retry/DLT sophistication (keep order-confirmation and reset emails)
 6. k6 beyond one script
-7. Account lockout (keep rate limit)
+7. Account lockout (keep rate limiting)
 
-**Never cut:** Flyway, tests on saga/inventory, HTTPS, idempotency, JWT validation in services, outbox, **legal pages, cookie disclosure, data export/delete, server-computed totals**.
+**Never cut:** Flyway, saga and inventory tests, HTTPS, idempotency, JWT validation in services, outbox, legal pages, cookie disclosure, data export/delete/correction, server-computed totals.
 
-Note: the added trust work costs about 1.5 days. It is absorbed by the Day 16/23/30/37/39 buffer slots; if you are behind, cut item 1-3 above first, not these.
+## Post-launch
 
-## Post-launch (Weeks 7+): depth
+Everything deferred is in the [backlog](BACKLOG.md).
 
-Order by learning value: Jenkins -> self-hosted SonarQube -> Kubernetes + Eureka spike -> deeper Terraform (see [DEPLOYMENT §5](DEPLOYMENT.md#5-devops-tools-where-each-one-is-learned)) -> Loki + OpenTelemetry + Jaeger -> Promotion + Review services -> durable cart in PG -> payment refunds & reconciliation -> OpenSearch -> contract testing -> JMeter -> Vault.
+## Weekly review
 
-## Weekly review (15 min, every Sunday)
-
-- What shipped vs the gate? What did I learn that I can explain without notes?
-- Am I behind by > 2 days? Apply the cut list now, not later.
-- Update `docs/journal/` and `docs/BACKLOG.md`.
+At the end of each week check: the gate result; days ahead/behind; whether the cut list must be applied now; and update [BACKLOG](BACKLOG.md) and `docs/api/`.

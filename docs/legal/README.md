@@ -40,7 +40,7 @@ If the launched site uses **test-mode payments or sample products**, you must no
 
 ## How the frontend uses these
 
-The Markdown files are the source of truth. In the Next.js app create static routes `/privacy`, `/terms`, `/refunds`, `/cookies` (render the content as pages; you write that code). Link all four from the footer on every page, plus a **"Cookie settings"** link that reopens the consent dialog. Show the "last updated" date on each page and keep a changelog (git history is enough).
+The Markdown files are the source of truth. The frontend renders them as static routes `/privacy`, `/terms`, `/refunds`, `/cookies`. Because the frontend Docker build context is `frontend/`, `scripts/sync-legal.ps1` copies `docs/legal/*.md` to `frontend/content/legal/` before each build; the copy is generated and never edited by hand. Link all four pages from the footer on every page, plus a **"Cookie settings"** link that reopens the consent dialog. Show the "last updated" date on each page and keep a changelog (git history is enough).
 
 ## Maintenance rules
 

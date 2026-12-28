@@ -23,7 +23,7 @@
 | Shipping address and, only if the courier needs it, phone number | Deliver your order | Checkout |
 | Order details (items, prices, status) | Fulfil your order, support, tax and accounting records | When you order |
 | Payment status and reference ID | Confirm payment and process refunds | When you pay |
-| Security data: hashed login/refresh tokens, failed-login counts, IP address, browser type | Protect accounts, prevent abuse and fraud | When you use the site |
+| Security data: hashed login/refresh tokens, failed-login counts, IP address, browser type, a random account ID in server logs | Protect accounts, prevent abuse and fraud, debug problems | When you use the site |
 | Your cookie choices | Remember and respect your consent | Cookie banner |
 | Cart contents | Remember your cart | When you add items |
 
@@ -71,7 +71,7 @@ Our servers are located in [REGION]. If a provider processes data outside your c
 | Server and security logs (incl. IP address) | 30 days |
 | Cart | Up to [7/30] days of inactivity |
 | Failed-login and token records | Up to 30 days after they expire |
-| Cookie consent record | [6/12] months, then we ask again |
+| Cookie consent record | 12 months, then we ask again |
 | Backups | Overwritten within [30] days |
 
 ## 8. Your rights

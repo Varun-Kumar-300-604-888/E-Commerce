@@ -1,24 +1,25 @@
 # E-Commerce Platform
 
-A microservices e-commerce platform built to **learn modern backend, frontend and DevOps practice by building it end-to-end** and launch a live site in ~6 weeks.
+A microservices e-commerce platform: Next.js storefront and admin, a Spring Cloud Gateway, seven Spring Boot services, PostgreSQL, Redis and Kafka, deployed with Docker Compose behind Nginx.
 
-| Doc | Purpose |
+## Documentation
+
+| Document | Answers |
 |---|---|
-| [Architecture](docs/architecture/ARCHITECTURE.md) | Target MVP architecture, data, events, saga, security, infra |
-| [Architecture review](docs/architecture/ARCHITECTURE_REVIEW.md) | What was changed from the original design and why |
-| [Roadmap](docs/ROADMAP.md) | Day-by-day 6-week plan, gates, cut list, launch checklist |
-| [Learning guide](docs/LEARNING_GUIDE.md) | Every concept used: what, where, how to practise |
-| [Trust principles](docs/TRUST_PRINCIPLES.md) | Data minimisation, no dark patterns, no hidden fees, no fake reviews, honest cookies, plus the data inventory and pre-launch audit |
-| [Legal pages](docs/legal/README.md) | Privacy Policy, Terms & Conditions, Refund Policy, Cookie Policy (draft templates, need lawyer review) |
+| [Architecture](docs/architecture/ARCHITECTURE.md) | **What** is built: services, data, events, saga, security, infrastructure, repository layout |
+| [Roadmap](docs/ROADMAP.md) | **When** it is built: day-by-day delivery plan, gates, cut list, launch checklist |
+| [ADRs](docs/adr) | **Why** a design was chosen |
+| [Backlog](docs/BACKLOG.md) | What is deliberately postponed |
+| [Architecture review](docs/architecture/ARCHITECTURE_REVIEW.md) | How the original design was changed for the MVP |
+| [Deployment and DevOps](docs/DEPLOYMENT.md) | Pipeline, server setup, CI/CD, rollback, operations |
+| [Trust principles](docs/TRUST_PRINCIPLES.md) | Data minimisation, no dark patterns, no hidden fees, no fake reviews, honest cookies; data inventory and pre-launch audit |
+| [Legal pages](docs/legal/README.md) | Privacy Policy, Terms and Conditions, Refund Policy, Cookie Policy (draft templates, lawyer review required) |
 | [Cookie consent spec](docs/architecture/COOKIE_CONSENT_SPEC.md) | Banner behaviour, data model, acceptance tests |
-| [Deployment & DevOps guide](docs/DEPLOYMENT.md) | Full pipeline, server setup, Terraform, CI/CD, rollback, Kubernetes later (read after the app is built) |
-| [ADRs](docs/adr) | Recorded architecture decisions |
-| [Backlog](docs/BACKLOG.md) | Post-MVP ideas |
 
 ## Architecture at a glance
 
 ```
-Browser -> Nginx (TLS) -> Next.js (storefront + /admin)
+Browser -> Nginx (TLS) -> Next.js (storefront + /admin, BFF for auth cookies)
                       \-> Spring Cloud Gateway (JWT, rate limit, routing)
                               |-> user-service      (PostgreSQL)
                               |-> catalog-service   (PostgreSQL, Redis cache)
@@ -31,45 +32,51 @@ Browser -> Nginx (TLS) -> Next.js (storefront + /admin)
 
 ## Tech stack
 
-Next.js, React, TypeScript, Tailwind | Java 17, Spring Boot, Spring Cloud Gateway, Spring Security (JWT), JPA/Hibernate, Flyway, Resilience4j, OpenFeign | PostgreSQL, Redis, Kafka | Nginx, Docker, Docker Compose | Actuator, Micrometer, Prometheus, Grafana | JUnit 5, Mockito, Testcontainers, k6 | GitHub Actions.
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Java 17, Spring Boot, Spring Cloud Gateway, Spring Security (JWT), JPA/Hibernate, Flyway, Resilience4j, OpenFeign
+- **Data and messaging:** PostgreSQL, Redis, Apache Kafka
+- **Infrastructure:** Nginx, Docker, Docker Compose
+- **Observability:** Actuator, Micrometer, Prometheus, Grafana
+- **Quality and delivery:** JUnit 5, Mockito, Testcontainers, k6, GitHub Actions, GHCR, SonarCloud, Trivy
 
-Deferred (post-launch): Kubernetes, Eureka, Loki, OpenTelemetry, Jaeger, OpenSearch, Terraform, JMeter, contract testing.
+Post-launch: Kubernetes, Terraform, Jenkins, SonarQube, Eureka, Loki, OpenTelemetry, Jaeger, OpenSearch, Vault. See the [backlog](docs/BACKLOG.md).
 
 ## Principles
 
-1. Database per service; no cross-service DB access; Flyway only (`ddl-auto=validate`).
-2. REST for queries needing an answer now, Kafka for workflow.
-3. Outbox + idempotent consumers; the Order Service orchestrates the saga.
+1. Database per service; no cross-service database access; Flyway only (`ddl-auto=validate`).
+2. REST for queries that need an answer now, Kafka for workflow.
+3. Outbox and idempotent consumers; the Order Service orchestrates the saga.
 4. Security in depth: the gateway is not the only boundary.
-5. Tests alongside every feature; never trust client-supplied prices.
+5. Tests with every feature; the server computes prices and totals, never the client.
 6. Ship a vertical slice, then deepen.
-7. Our promises to customers: we collect only the data we need, use no dark patterns, charge no hidden fees, publish no fake reviews, and set only essential cookies unless you opt in ([details](docs/TRUST_PRINCIPLES.md)).
+7. Customer promises: only the data we need, no dark patterns, no hidden fees, no fake reviews, essential cookies only unless the user opts in ([details](docs/TRUST_PRINCIPLES.md)).
 
-## Repository layout (target)
+## Repository layout
 
 ```
-frontend/          Next.js app (storefront + /admin)
-backend/           parent POM, event-contracts, api-gateway, services/*
-infrastructure/    docker-compose, nginx, prometheus, grafana
-docs/              architecture, ADRs, API docs, journal
-scripts/           helper scripts
-.github/workflows/ CI/CD
+E-Commerce/
+├── frontend/          Next.js app (storefront + /admin)
+├── backend/           parent POM, event-contracts, api-gateway, services/*
+├── infrastructure/    docker, nginx, prometheus, grafana (terraform, kubernetes later)
+├── docs/              architecture, ADRs, legal, database, api
+├── scripts/           legal sync, seed data, smoke tests, load tests
+└── .github/           workflows (reusable backend CI + per-service callers), PR template
 ```
+
+The full tree and its rules are in [Architecture §12](docs/architecture/ARCHITECTURE.md#12-repository-layout).
 
 ## Prerequisites
 
-JDK 17, Maven 3.9+, Node.js LTS, Docker Desktop (16 GB RAM recommended), Git, an IDE (IntelliJ IDEA or VS Code), a VPS and a domain for the launch week.
+JDK 17, Maven 3.9+, Node.js LTS, Docker Desktop, Git. A VPS (>= 8 GB RAM) and a domain are needed for deployment. The full stack is memory-hungry; run subsets with Compose profiles ([Deployment §6](docs/DEPLOYMENT.md#6-local-resource-limits)).
 
 ## Getting started
 
-1. **Move this project into its own git repository** (`ecommerce-platform`); it currently lives inside another repo's folder, which breaks CI path handling.
-2. Follow [Week 0](docs/ROADMAP.md#week-0-days-1-2-setup) in the roadmap.
-3. Once infrastructure exists: `docker compose --profile core up -d` from `infrastructure/docker` (to be created in Day 2).
-
-## Working agreement
-
-The code is written by you; the guide (docs + review) explains, reviews and unblocks. Keep a short journal in `docs/journal/` and review progress against the gates every Sunday.
+1. Clone this repository and configure the git identity.
+2. Add the root `.gitignore`, create the monorepo directories and `backend/pom.xml` ([Roadmap Day 1](docs/ROADMAP.md#week-0-days-1-2-repository-and-infrastructure-foundation)).
+3. Start the infrastructure from `infrastructure/docker`: `docker compose --profile core up -d` (created on Day 2).
 
 ## Status
 
-Planning complete. Next step: Day 1 of the [roadmap](docs/ROADMAP.md).
+Architecture and planning completed.
+Current milestone: repository foundation (Roadmap Days 1-2).
+Next milestone: user/auth service, gateway and the first storefront pages (Week 1).

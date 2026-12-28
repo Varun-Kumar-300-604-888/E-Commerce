@@ -12,6 +12,7 @@ Placing an order spans Order, Inventory and Payment, each with its own database.
 - Consumers are **idempotent** via a `processed_messages` table.
 - Kafka message key is `orderId`.
 - Timeouts for `PAYMENT_PENDING` trigger compensation.
+- **Refunds in the MVP are recorded, not automated.** An admin issues the refund in the provider dashboard and records it (`refunds` table, `PaymentRefunded` event, `orders.refund_due` cleared). Automated refunds via a `RefundPayment` command are deferred. See [ARCHITECTURE §7](../architecture/ARCHITECTURE.md#manual-refund-recording-mvp).
 
 ## Consequences
 - (+) No lost or phantom events; failures are recoverable; the flow is visible in one place.
