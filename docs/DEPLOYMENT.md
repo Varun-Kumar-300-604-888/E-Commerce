@@ -187,6 +187,45 @@ The development machine has about 8 GB of RAM, so the full stack cannot run at o
 |---|---|
 | Cloud provider for the VPS | [TBD] |
 | Container registry | GHCR |
-| Domain registrar / DNS | [TBD] |
+| Domain registrar / DNS | **Temporary test domain:** `homemadefoods.dpdns.org` (DigitalPlat free domain, expires 28 Dec 2027). **Permanent domain:** [TBD], bought after functional testing and before launch. See section 9 |
 | Email provider (production SMTP) | [TBD] |
-| Payment provider | [TBD] |
+| Payment provider | [TBD]. Confirm the provider accepts a `dpdns.org` website before choosing (see section 9) |
+
+## 9. Domain
+
+**Temporary test domain:** `homemadefoods.dpdns.org`, managed in the DigitalPlat dashboard (Domain Management -> DNS). It is used to deploy and test the complete application. A permanent paid domain is bought once the functionality has been verified, and before public launch.
+
+| Phase | Domain | Payments | Email |
+|---|---|---|---|
+| Build and functional testing (Day 15 onward) | `homemadefoods.dpdns.org` | Provider **test mode** only | Mailpit or a test SMTP account |
+| Public launch (Day 43) | Permanent paid domain | Live mode only after the provider approves the permanent site | Production SMTP with SPF/DKIM/DMARC on the permanent domain |
+
+### Temporary-domain DNS records (create on Day 15, once the VPS has a fixed IP)
+
+| Type | Name | Value | Purpose |
+|---|---|---|---|
+| A | `@` | VPS public IPv4 | Site |
+| CNAME | `www` | `homemadefoods.dpdns.org` | Optional alias; redirect `www` to the apex in Nginx |
+
+Use the dashboard's "Check DNS" after saving. Keep the TTL at 300 s. The app uses one hostname with path routing (`/` and `/api`), so no extra subdomains are needed; Grafana and other admin tools are not exposed publicly (use an SSH tunnel).
+
+### Limits of the temporary domain
+- It is a free name under a shared namespace; the provider can suspend or remove it and gives no continuity guarantee. Do not depend on it for anything long-lived.
+- Payment providers usually review the business website before enabling live mode; do not apply for live mode on this domain.
+- Mail from a free domain often lands in spam, so do not set up production email on it.
+- Let's Encrypt may share rate limits if the namespace is not on the Public Suffix List; use the staging endpoint while testing and keep issuance attempts few.
+
+### Moving to the permanent domain (checklist)
+Keep the hostname in configuration only, so the move is a configuration change:
+
+- [ ] Buy the domain; point its DNS A record (and `www`) at the VPS
+- [ ] Update `SITE_URL`, Nginx `server_name`, the gateway CORS origin, Next.js public URL and cookie settings
+- [ ] Issue a new Let's Encrypt certificate; verify auto-renewal (`certbot renew --dry-run`)
+- [ ] Redirect the temporary domain to the permanent one (301), then retire it
+- [ ] Update `[WEBSITE URL]` and every placeholder in [docs/legal](legal/README.md); bump the policies' effective date
+- [ ] Update payment-provider webhook URLs and allowed domains; apply for live mode with the permanent site
+- [ ] Set up production email: SPF, DKIM, DMARC on the permanent domain; send a test to a major mail provider
+- [ ] Re-run the [first-deploy checklist](#7-first-deploy-checklist), the security checklist and the Trust Audit
+
+### Name and regulation
+The name suggests food products. If the store sells food in India, check licensing (FSSAI registration or licence), labelling rules, GST and the handling of perishable items in the [refund policy](legal/REFUND_POLICY.md) before real sales. A demo store has no such obligation, but must show the "Demo store" banner. Choose the permanent domain and brand name with this in mind.

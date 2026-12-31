@@ -23,7 +23,7 @@ These are plain-language **templates** written against the project's real data f
 |---|---|
 | `[BUSINESS NAME]` | Legal name of the seller (company, LLP, or proprietor) |
 | `[BRAND NAME]` | Store name shown to customers |
-| `[WEBSITE URL]` | e.g. https://example.com |
+| `[WEBSITE URL]` | Temporary: `https://homemadefoods.dpdns.org`. Replace with the permanent domain before launch ([Deployment §9](../DEPLOYMENT.md#9-domain)) |
 | `[REGISTERED ADDRESS]` | Registered/physical address (required to be displayed) |
 | `[SUPPORT EMAIL]` / `[SUPPORT PHONE]` | Customer contact |
 | `[GRIEVANCE OFFICER NAME/EMAIL]` | Required for e-commerce entities in India; acknowledge within 48 hours, resolve within one month (Consumer Protection (E-Commerce) Rules 2020, verify current text) |

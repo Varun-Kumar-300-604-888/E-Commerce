@@ -44,7 +44,7 @@ Backend work and frontend work run in parallel; the frontend uses static JSON un
 | 12 | Redis caching of product reads with TTL and invalidation on update; seed script with ~200 products (**no fake ratings or stock urgency**) | Cache hits visible in logs |
 | 13 | Catalog-service Dockerfile; gateway route for catalog; frontend Dockerfile (context `frontend/`); add catalog + frontend to Compose; replace static data with Catalog API calls | Storefront shows real products via the gateway |
 | 14 | Auth pages (register/login/profile), Next.js route handlers for the refresh-token cookie, protected routes, session context; **cookie consent banner + "Cookie settings" footer link** per the [cookie consent spec](architecture/COOKIE_CONSENT_SPEC.md) | Users can sign in; consent banner works |
-| 15 | **First deployment:** provision the VPS manually, domain/DNS, production Compose file and server-only `.env`, Nginx + TLS (Let's Encrypt), deploy, end-to-end smoke test (browse, register, log in). See [DEPLOYMENT](DEPLOYMENT.md) §2 | Site reachable on the domain over HTTPS |
+| 15 | **First deployment:** provision the VPS manually, point the temporary domain (`homemadefoods.dpdns.org`) at it, production Compose file and server-only `.env`, Nginx + TLS (Let's Encrypt), deploy, end-to-end smoke test (browse, register, log in). See [DEPLOYMENT](DEPLOYMENT.md) §2 and §9 | Site reachable on the temporary domain over HTTPS |
 | 16 | Buffer | |
 
 **Gate:** public HTTPS site showing the catalogue, with sign-in.
@@ -100,7 +100,7 @@ Backend work and frontend work run in parallel; the frontend uses static JSON un
 | 40 | Complete CI/CD: path-filtered reusable backend workflow, GHCR push (SHA tags), Trivy scan, deploy workflow (pull by SHA, health check, rollback); database backup cron; Nginx security headers and gzip | Push to `main` deploys |
 | 41 | **Performance and security verification:** k6 load test of browse and checkout, JVM memory limits, [security checklist](#security-launch-checklist), backup restore test | Results documented in `docs/` |
 | 42 | **Legal documents and Trust Audit:** fill every placeholder in [docs/legal](legal/README.md), render `/privacy`, `/terms`, `/refunds`, `/cookies`, lawyer review, [Trust Audit](TRUST_PRINCIPLES.md#pre-launch-trust-audit-add-to-the-launch-checklist), manual-refund runbook | Legal pages published |
-| 43 | **Launch:** final smoke test, error pages, "Demo store" banner if payments are in test mode | **LIVE** |
+| 43 | **Launch:** buy and switch to the permanent domain per [Deployment §9](DEPLOYMENT.md#9-domain), final smoke test, error pages, "Demo store" banner if payments are in test mode | **LIVE** |
 | 44-45 | Buffer: bugs, UI polish, documentation | |
 
 ### Security launch checklist
